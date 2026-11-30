@@ -12,7 +12,7 @@
 \usepackage{xurl}
 \usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,
  citecolor=blue!45!black,urlcolor=blue!45!black,
- pdftitle={Arithmetic Lower Bounds for the Time Complexity of the Hypervolume Indicator and Klee Measure Problem through the Permanent},
+ pdftitle={On the Arithmetic Complexity of Hypervolume Indicator Computation and Klee’s Measure Problem: Lower Bounds via Reduction from the Permanent},
  pdfauthor={Michael T.M. Emmerich},
  pdfkeywords={Hypervolume Indicator Computation, HVC, Klee Measure Problem, KMP, permanent, arithmetic complexity, CC BY 4.0},
  pdfsubject={Technical Report: Reductions from the permanent to Hypervolume Indicator Computation and the Klee Measure Problem; conditional arithmetic lower bounds}]{hyperref}
@@ -43,10 +43,11 @@
 \newcommand{\size}{\mathsf L}
 \DeclareMathOperator{\supp}{supp}
 
-\title{Arithmetic Lower Bounds for the\\
-Time Complexity of the Hypervolume Indicator\\
-and Klee Measure Problem\\
-through the Permanent}
+\title{On the Arithmetic Complexity of Hypervolume Indicator Computation and Klee’s Measure Problem: Lower Bounds via Reduction from the Permanent}
+%{Arithmetic Lower Bounds for the\\
+%Time Complexity of the Hypervolume Indicator\\
+%and Klee Measure Problem\\
+%via the Permanent}
 \author{Michael T.M. Emmerich\thanks{\textcopyright\ 2026 Michael T.M. Emmerich.
 Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}\\[0.35em]
 \normalsize Faculty of Information Technology\\
@@ -57,63 +58,64 @@ Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}\
 \maketitle
 
 \begin{abstract}
-Hypervolume Indicator Computation (HVC) asks for the volume of a union
-of axis-aligned boxes that share a reference corner. The Klee Measure
+The hypervolume indicator is used in multiobjective optimization to
+assess solution sets and guide selection in evolutionary algorithms.
+Hypervolume Indicator Computation (HVC) is defined as the problem to compute the volume of a union
+of axis-aligned boxes that share a reference corner. The more general Klee Measure
 Problem (KMP) asks for the union volume of arbitrary axis-aligned boxes.
 We study the difficulty of solving these problems exactly when both
 the number of boxes and the dimension are allowed to grow.
 
-The connection with the permanent is made through matchings. For an
-$r\times r$ matrix with positive entries, we construct $r^2(r-1)$
-anchored boxes in $r^2$ dimensions. The boxes cover the cells that
-represent selections of entries containing a row or column conflict.
-The uncovered part of an enclosing box therefore represents all
-matchings, including those that are not perfect. A parameter $t$
-records the size of each matching. The uncovered volume is then a
-polynomial in $t$, whose coefficient of $t^r$ is the permanent.
-Interpolation recovers this coefficient by solving $r+1$ HVC instances,
-with polynomial additional arithmetic work.
-
-This reduction is unconditional. It shows that polynomial-size
-arithmetic circuits solving the constructed HVC instances would give
-polynomial-size circuits for the permanent. Hence, \emph{if
+We reduce the computation of the permanent to exact Hypervolume Indicator
+Computation by an unconditional arithmetic reduction with polynomial
+overhead. Thus, polynomial-size
+arithmetic circuits solving the constructed HVC instances would provide
+polynomial-size circuits for the permanent. \emph{If
 $\VP_{\R}\ne\VNP_{\R}$}, no such circuit family exists. The same
 obstruction applies to solving the KMP exactly in the stated
-arithmetic model, because every anchored instance is also a
-KMP instance. The result concerns growing dimension and does
-not determine the best running time for a fixed number of objectives.
-
+arithmetic model because every anchored instance is also a
+KMP instance.
 We relate the construction to earlier counting and algebraic results,
 give the reverse reduction for rational inputs in the bit model, and
 derive exact connections with ordinary $\ell_1$ magnitude. The recent
-$\VP\ne\VNP$ announcement remains a preprint \cite{Claude2026};
-our lower-bound conclusions remain conditional.
+$\VP\ne\VNP$ announcement remains a machine-proved result and preprint; therefore,
+ our lower-bound conclusions remain conditional on the
+correctness of that result.
+
+It is important to understand two limitations of this result. Firstly,
+our lower-bound result concerns growing dimension, corresponding to a
+growing number of objectives in multiobjective optimization, but
+practical applications often have a fixed number of objectives. The
+result, therefore, gives no lower-bound conclusion in that setting.
+Secondly, the arithmetic-circuit statement concerns the permanent as
+a formal polynomial over $\R$, but it does not establish a lower
+bound for computing the permanent of $0$--$1$ matrices in the classical
+bit model. It therefore does not resolve the $\mathrm P$ versus
+$\mathrm{NP}$ problem.
 \end{abstract}
+
+\newpage
 
 \section{Introduction}
 \label{sec:models}
 
-In two dimensions, the Klee Measure Problem (KMP) asks for the area covered
-by finitely many axis-aligned rectangles. A point covered by several
-rectangles contributes to the area only once. In higher dimensions,
-rectangles are replaced by boxes and area by volume. We use KMP to
-denote this computational problem; the union volume is the value to be
-computed.
+In this paper we discuss lower bounds of two related problems concerning the volume of the
+union of axis aligned boxes. The Klee Measure Problem (KMP)  is a classical problem in computational geometry and it asks for the joint (hyper)volume covered
+by a finite set of axis-aligned boxes \cite{Klee1977}. Hypervolume Indicator Computation
+(HVC) is the special case in which all boxes share a reference corner.
+The (hyper)volume of their union is the hypervolume indicator, a performance
+measure commonly used in multiobjective optimization to assess Pareto
+front approximations \cite{ZitzlerEtAl2003}. The dimension of the boxes
+corresponds to the number of objective functions. Note that for maximization, 
+each box extends from the reference point to an
+objective vector, and the union is the region dominated by at least
+one of these vectors. Figure~\ref{fig:boxes} illustrates this geometry.
+The indicator also guides bounded-size archivers for non-dominated \cite{KnowlesCorneFleischer2003} multiobjective optimization algorithms such
+as SMS-EMOA \cite{BeumeNaujoksEmmerich2007}. These applications motivate the study
+of exact computation. 
 
-Hypervolume Indicator Computation (HVC) is the special case in which
-all boxes have one common corner, called the reference point. The
-volume to be computed is the Hypervolume Indicator. For maximization, each opposite
-corner is an objective vector, and the union is the region dominated
-by at least one of these vectors. Figure~\ref{fig:boxes} shows both
-constructions. Their similarity is useful: an algorithm for arbitrary
-boxes also applies to anchored boxes.
+The research question we try to answer in this paper is whether there exist polynomial time complexity algorithms (using only arithmetic operations) for HVC and KMP  in both the number of vectors and the number of dimensions, or respectively, objectives. 
 
-In multiobjective optimization, this volume can be used to compare
-finite sets of objective vectors. The common reference point gives
-their unions more structure than arbitrary collections of boxes. It is
-therefore natural to ask whether that structure permits exact volume
-computation with polynomial cost in both the number of vectors and the
-number of objectives. This question motivates the present paper.
 
 \begin{figure}[htbp]
 \centering
@@ -125,52 +127,96 @@ reference point $0$ to the objective vectors $p^1,p^2,p^3$.
 The shaded union counts each overlap once.}
 \label{fig:boxes}
 \end{figure}
+Let us briefly summarize what is known so far about this problem: The sharpest known lower bound for these computations is $\Omega(n \log n)$ in the classical comparison based model, with $n$ denoting the number of boxes in the input. This result was obtained by Beume et al. \cite{BeumeEtAl2009} by reduction to the Uniform Gap Problem. 
+Moreover, for fixed dimension $d$, Klee's measure problem can be solved exactly in
+time polynomial in the number $n$ of axis-aligned boxes. For $d \ge 3$,
+Chan's algorithm achieves the best known general bound of
+$O(n^{d/2})$~\cite{Chan2013}.
+For the hypervolume indicator, each box extends from a common reference
+point to one of the $n$ input points. Chan exploits this structure to
+compute the indicator exactly in $O(n^{d/3}\,\mathrm{polylog}\,n)$ time
+for fixed $d \ge 4$. In dimensions two and three, the indicator can be
+computed in $O(n\log n)$ time~\cite{Chan2013}.
 
-The role of the dimension requires some care. When it is fixed, exact
-algorithms can have running time polynomial in the number of boxes.
-When the dimension is part of the input, Bringmann and Friedrich
-\cite{BringmannFriedrich} establish counting hardness even for anchored
-boxes with coordinates in $\{1,2\}$. The present paper concerns a
-related algebraic question. We consider computations formed from
-additions and multiplications, allowing intermediate results to be
-reused, and ask whether their size can be polynomially bounded.
+When the dimension $d$ is part of the input, computing the exact volume
+of a union of axis-aligned boxes is $\#\mathrm{P}$-hard. Bringmann and
+Friedrich~\cite{BringmannFriedrich} prove hardness even for the
+hypervolume indicator computation: every box in their reduction has one corner at
+the origin and its opposite corner in $\{1,2\}^d$. For integer
+coordinates, the volume counts the unit grid cells covered by the
+union, and the problem is $\#\mathrm{P}$-complete. 
 
-The recent announcement of $\VP\ne\VNP$ \cite{Claude2026} prompted
-this investigation. I had previously noticed a connection between
-the magnitude of dominated sets and the permanent, but had not pursued
-$\VNP$-hardness for these geometric quantities: with the
-$\#\mathrm P$-hardness of HVC already
-established, it seemed to add little. Transferring arithmetic lower
-bounds gave this connection a new motivation.
+In our paper, we study the
+\textit{arithmetic circuit complexity} of this computation, i.e. we measure circuit
+size by the number of addition and multiplication gates, and each
+gate's output may be reused. Establishing a lower bound on circuit
+size requires an argument beyond counting hardness alone.
 
-We construct a union of anchored boxes for which the part of an
-enclosing box left uncovered
-represents matchings in a bipartite graph. A parameter $t$ records the
-size of a matching. The residual volume is therefore a polynomial in
-$t$, and its coefficient of highest possible degree is the permanent.
-The row--column conflict graph and its partial-permanent polynomial
-are due to Briquel and Koiran \cite{BriquelKoiran2009}. Here this
-algebraic construction is realized by positive-coordinate boxes.
+\begin{center}
+\fbox{%
+  \begin{minipage}{0.92\linewidth}
+    Our main result is an \textbf{unconditional arithmetic reduction}
+    from the permanent of a square matrix to HVC with
+    \textbf{polynomial overhead}. Since HVC is the special case of KMP
+    in which all boxes share a common reference corner, the same
+    reduction applies to KMP with the same overhead. Thus, a
+    polynomial-size arithmetic circuit family for either problem would
+    yield one for the permanent, and the resulting circuit lower bounds
+    apply to both HVC and KMP.
+  \end{minipage}%
+}
+\end{center}
 
-For an $r\times r$ matrix, the construction uses $r^2(r-1)$ boxes in
-$r^2$ dimensions. The permanent is recovered by interpolation from
-$r+1$ calls to an HVC oracle. This reduction is unconditional.
-Assuming $\VP_{\R}\ne\VNP_{\R}$, it follows that the constructed
-hypervolume family has no polynomial-size arithmetic circuits. The
-same conclusion applies to solving the KMP exactly in the stated model.
-We also give the reverse reduction for rational inputs in the bit
-model, and corresponding identities for ordinary $\ell_1$ magnitude.
-The proofs are self-contained apart from the cited counting and
-algebraic completeness theorems.
+The idea to encode the HVC as a permanent becomes natural when we consider 
+$\ell_1$-magnitude of the dominated set, a 'close relative' of the hypervolume indicator\cite{Emmerich2026Magnitude}.
+However, we will here provide two reductions: one that does not require familiarizing oneself
+with the concept of $\ell_1$-magnitude and works directly on the hypervolume indicator, and one that
+uses the more elegant approach through the $\ell_1$-magnitude.
+Importantly, our result transfers arithmetic
+circuit lower bounds for the permanent to the constructed hypervolume
+family. In particular, if $\VP_{\R}\ne\VNP_{\R}$, this family has no
+polynomial-size arithmetic circuits. The same obstruction applies to
+the exact computation of the KMP because every HVC instance is also a
+KMP instance.
+
+The reduction can be briefly described as follows:
+We place anchored boxes inside an enclosing box so that the uncovered
+region represents matchings in a bipartite graph. A parameter $t$
+records the size of each matching. The uncovered volume
+is a polynomial in $t$, and its coefficient of highest possible degree
+is the permanent.
+The coefficient of $t^r$ is the factor multiplying $t^r$ in the
+expanded polynomial. For example, for
+$A=\begin{pmatrix}2&3\\4&5\end{pmatrix}$, we have
+\[
+  Q_2(A,t)=1+14t+22t^2.
+\]
+The coefficient of $t^2$ is $22$, which is exactly the permanent
+$\operatorname{per}(A)=2\cdot 5+3\cdot 4$.
+For computing the permanent of a given $r\times r$ matrix via HVC, we
+then use $r^2(r-1)$ boxes in $r^2$ dimensions and recover the permanent
+by interpolation from $r+1$ HVC evaluations. Our construction is based
+on the row--column conflict graph used by Briquel and
+Koiran~\cite{BriquelKoiran2009} to express the partial permanent as an
+independent-set polynomial. We realize this polynomial as the uncovered
+volume using anchored boxes whose lower bound is zero and whose upper corners have positive coordinates.
+
+We also give a reduction in the opposite direction, from HVC to the
+permanent. Given anchored boxes with rational coordinates, we compute
+their exact union volume using an oracle that returns the permanent of
+a square matrix. Both the number of oracle calls and the number of bit
+operations needed to construct the queries and recover the volume are
+polynomial in the total binary encoding length of the input. We also
+derive corresponding identities for ordinary $\ell_1$ magnitude. The
+proofs are self-contained apart from the cited counting and algebraic
+completeness theorems.
 
 \subsection{Definitions and computational models}
 
-Before discussing reductions, we specify what an input is and how the
-cost of a computation is measured. These choices matter: counting
-integer objects and evaluating a formal polynomial are related tasks,
-but a lower bound for one does not automatically settle the other.
+We now specify the inputs and the three measures of complexity used
+in the reductions.
 
-For maximization, let $P=\{p^1,\ldots,p^n\}\subseteq\R_{\ge0}^d$ and use
+For maximization, let $\lambda_d$ denote the Lebesgue measure in dimension $d$, $P=\{p^1,\ldots,p^n\}\subseteq\R_{\ge0}^d$ and use
 the reference point $0=(0,\ldots,0)$. Write
 \begin{equation}
  [0,p]=\prod_{i=1}^d[0,p_i],\qquad
@@ -178,10 +224,10 @@ the reference point $0=(0,\ldots,0)$. Write
  \HV_d(P)=\lambda_d(D(P)).
  \label{eq:hv}
 \end{equation}
-Thus $D(P)$ contains the points dominated by \emph{at least one} input
+Thus $D(P)$ contains the points (Pareto) dominated by \emph{at least one} input
 vector. It is downward closed: $0\le x\le y\in D(P)$ implies $x\in D(P)$.
 The KMP permits arbitrary axis-aligned boxes
-$\prod_i[\ell_i,u_i]$. HVC is its anchored special case; its output is
+$\prod_i[\ell_i,u_i]$. HVC is its anchored special case and returns
 the value $\HV_d(P)$ defined in \eqref{eq:hv}.
 
 We distinguish three measures of complexity.
@@ -194,23 +240,72 @@ We distinguish three measures of complexity.
  field constants, addition and multiplication. Negative constants permit
  subtraction. Intermediate results may be reused. The size $\size(f)$ is
  the minimum number of gates computing the \emph{formal polynomial} $f$.
- We count variable and constant gates too. Our reductions are over
- $\Q$ or $\R$; the conditional circuit lower bounds are stated over $\R$.
+ We also count variable and constant gates. Our reductions are over
+ $\Q$ or $\R$. The conditional circuit lower bounds are stated over $\R$.
  \item \textbf{Representation size.} A symbolic algorithm may store
  $S$ objects called primitives. This is a complexity bound only after the
  cost of constructing and evaluating each object is specified.
 \end{enumerate}
 
-A polynomial family belongs to $\VP$ if its number of variables, degree,
-and arithmetic circuit size are polynomially bounded in its index. A
-family belongs to $\VNP$ if it is an exponential sum, over polynomially
-many Boolean witness coordinates, of a family in $\VP$. Valiant's
-completeness theorem places the permanent in $\VNP$ and makes it
-$\VNP$-complete under polynomially bounded projections in characteristic
-different from two \cite[Theorem 2]{ValiantAlgebra}. A projection substitutes
-variables or constants. An arithmetic oracle reduction, also called a
-\emph{c-reduction}, additionally permits polynomially many oracle
-evaluations and arithmetic operations. Our reduction uses the latter.
+Over a fixed field (in our paper you may consider $\R$), a polynomial family belongs to $\VP$ if its number
+of variables, total degree, and arithmetic circuit size are polynomially
+bounded in its index. A family $(f_n)$ belongs to $\VNP$ if there exist
+a family $(h_n)$ in $\VP$ and a polynomially bounded function $p$ such
+that $f_n(x)=\sum_{w\in\{0,1\}^{p(n)}} h_n(x,w)$. Over fields of
+characteristic different from two, Valiant proved that the permanent
+family is $\VNP$-complete under polynomially bounded
+projections~\cite[Theorem~2]{ValiantAlgebra}. A projection obtains one
+polynomial from another by replacing each variable with an input
+variable or a field constant. Our reduction is an \emph{arithmetic
+oracle reduction}, also called a \emph{c-reduction}. A family $(f_n)$
+c-reduces to a family $(g_m)$ if, for some polynomially bounded function
+$t$, each $f_n$ can be computed by an arithmetic circuit of size
+polynomial in $n$ that may use oracle gates for $g_{t(n)}$. Each oracle
+gate counts as one operation: it evaluates $g_{t(n)}$ on inputs supplied
+by the circuit, and later gates may reuse its output.
+
+\textbf{The remainder of the paper is organized as follows:}
+In Section~\ref{sec:binary}, we distinguish the integer permanent of a
+zero--one matrix, the permanent in characteristic two, and the formal
+permanent polynomial over $\R$.
+We then review Bringmann and Friedrich's proof that exact HVC is
+$\#\mathrm{P}$-hard even for anchored boxes with upper corners in
+$\{1,2\}^d$ (Section~\ref{sec:bf}).
+Section~\ref{sec:directions} gives the bit-model reduction from rational
+KMP to the integer permanent and introduces Briquel and Koiran's
+partial-permanent formulation for the reverse direction.
+In Section~\ref{sec:construction}, we construct anchored boxes whose
+uncovered volume in an enclosing box equals the weighted sum over
+matchings.
+Interpolation then recovers the permanent of an $r\times r$ matrix
+from $r+1$ HVC evaluations, transferring arithmetic circuit lower
+bounds from the permanent to HVC and KMP (Section~\ref{sec:transfer}).
+
+For ordinary $\ell_1$ magnitude, we give a formula requiring one HVC
+evaluation and a direct reduction from the permanent to magnitude
+(Section~\ref{sec:magnitude}).
+In Section~\ref{sec:primitives}, we relate the number of primitives in
+an exact symbolic representation to the cost of constructing and
+evaluating them.
+Section~\ref{sec:limits} reviews exact algorithms in fixed dimension
+and explains why the reduction does not preserve relative-error
+approximation guarantees.
+We conclude by deriving a quantitative lower bound under the announced
+permanent bound and discussing its scope for optimization with a fixed
+number of objectives (Section~\ref{sec:discussion}).
+
+The appendices begin with a finite-difference proof of the
+coefficient-extraction formula (Appendix~\ref{app:interpolation}).
+We then show how to remove coordinate ties while preserving the exact
+reduction (Appendix~\ref{app:general-position}).
+Appendix~\ref{app:vnp} proves that the constructed hypervolume
+polynomial family is $\VNP$-complete under c-reductions in
+characteristic zero.
+A direct derivation of the magnitude formula from the $\ell_1$
+similarity kernel follows in Appendix~\ref{app:magnitude}.
+Finally, Appendix~\ref{app:branches} shows how to convert a
+bounded-time arithmetic comparison algorithm for a polynomial into
+an arithmetic circuit, including when the algorithm uses division.
 
 \section{The permanent and the underlying field}
 \label{sec:binary}
@@ -393,21 +488,58 @@ Here the last symbol denotes an inclusion of geometric instances,
 not an assertion that the volume function for unrestricted KMP inputs
 is a single polynomial.
 
-\subsection{The partial permanent}
+\subsection{A geometrical realization of the  partial permanent}
 
-Briquel and Koiran \cite[Section 3, Theorems 3 and 5]{BriquelKoiran2009}
-use a graph with one vertex for each position of an $r\times r$ matrix
-and an edge between positions sharing a row or column. They identify
-its independent-set polynomial with the partial permanent and establish
-the relevant $\VNP$-completeness result. This is the same conflict graph
-used below. With their variables replaced by $ta_e$, their polynomial
-is exactly our residual $Q_r(A,t)$.
+Next, we will look at the work of Briquel and Koiran \cite{BriquelKoiran2009}. Our reduction from the permanent to
+box-union volume builds on their model.
 
-The additional step here is its geometric realization as the ambient
-box volume minus the union volume of the explicit positive boxes in
-\eqref{eq:corners}. We prove that step directly. The geometric construction thus extends the algebraic formulation
-of Briquel and Koiran.
+For an $r\times r$ matrix $A=(a_{ij})$, let $G_r$ be the graph with one
+vertex for each matrix position and an edge between two distinct
+positions whenever they share a row or a column. An independent set
+in $G_r$ is thus a selection of matrix entries with at most one entry
+in each row and at most one in each column. Briquel and
+Koiran~\cite[Section~3, Theorems~3 and~5]{BriquelKoiran2009}
+identify the weighted independent-set polynomial of $G_r$ with the
+partial permanent and establish that this family is $\VNP$-complete
+under polynomially bounded projections over fields of characteristic
+different from two.
 
+We assign the weight $t a_{ij}$ to the vertex $(i,j)$. With this
+substitution, their polynomial is exactly our residual polynomial
+\[
+  Q_r(A,t)
+  = \sum_{\substack{S\subseteq V(G_r)\\ S\text{ independent}}}
+      t^{|S|}\prod_{(i,j)\in S} a_{ij}.
+\]
+The exponent of $t$ records the number of selected entries. In
+particular, an independent set of size $r$ uses every row and every
+column exactly once and therefore corresponds to a permutation.
+Consequently,
+\[
+  [t^r]Q_r(A,t)
+  = \sum_{\sigma\in S_r}\prod_{i=1}^r a_{i,\sigma(i)}
+  = \operatorname{per}(A).
+\]
+
+The geometric step is to realize the entire polynomial $Q_r(A,t)$
+as an uncovered volume. Let $D(A,t)$ denote the ambient box and let
+$\mathcal{B}(A,t)$ denote the family of positive boxes specified
+in~\eqref{eq:corners}. For this construction, we prove the identity
+\[
+  Q_r(A,t)
+  = \operatorname{vol}\bigl(D(A,t)\bigr)
+    - \operatorname{vol}\!\left(\bigcup_{B\in\mathcal{B}(A,t)} B\right).
+\]
+Since $Q_r(A,t)$ has degree at most $r$ in $t$, evaluating the union
+volume at $r+1$ distinct admissible values of $t$ and subtracting each
+result from the corresponding ambient volume gives enough values to
+recover $\operatorname{per}(A)$ by interpolation.
+
+
+In our reduction, we use 
+their conflict graph and its weighted independent-set polynomial.
+Our contribution will be to construct an explicit family of boxes and prove
+that the volume they leave uncovered equals this polynomial.
 \section{Encoding matchings by a hypervolume residual}
 \label{sec:construction}
 
@@ -422,6 +554,8 @@ in three dimensions, where it can be drawn explicitly.
 \subsection{A three-dimensional example}
 \label{sec:3d-example}
 
+A sparse matrix keeps the construction three-dimensional and makes
+the conflict boxes visible.
 Consider the matrix
 \[
  A=\begin{pmatrix}a&b\\c&0\end{pmatrix},\qquad a,b,c>0.
@@ -781,7 +915,7 @@ subsets. The definition measures metric size, not the number of
 objective vectors in $P$.
 
 For finite unions of anchored boxes, the projection formula is
-\cite[Theorem 3.3]{Emmerich2026}
+\cite[Theorem 3.3]{Emmerich2026Magnitude}
 \begin{equation}
  \boxed{\Mag(D(P))=
  \sum_{S\subseteq[d]}2^{-|S|}\lambda_{|S|}(\pi_S D(P))
@@ -800,6 +934,8 @@ box sides.
 
 \subsection{The product measure and its projection terms}
 
+The product measure in \eqref{eq:product-measure} explains why
+lower-dimensional projection volumes appear in magnitude.
 The measure $\delta_0$ assigns mass one to the point $0$ and zero to
 sets not containing $0$. For example,
 \[
@@ -825,6 +961,10 @@ weighting measure is $(\delta_0+\delta_a+\lambda|_{[0,a]})/2$; the two
 measures have the same total mass but different distributions.
 
 \subsection{A conversion requiring one HVC oracle call}
+
+Transforming the upper corners combines all projection terms into a
+single hypervolume evaluation. The following identity gives this
+conversion exactly.
 
 \begin{proposition}[Magnitude as transformed hypervolume]
 \label{prop:mag-hv}
@@ -870,7 +1010,9 @@ uniformly polynomial in the number of objectives.
 
 \subsection{A direct arithmetic reduction for magnitude}
 
-For the circuit statement, avoid the input-dependent scaling above.
+To transfer the permanent lower bound directly to magnitude, we use a
+fixed rescaling of the conflict boxes. This avoids the input-dependent
+scaling above and keeps the coordinates polynomial in $A,t$.
 Keep the conflict pairs from Section~\ref{sec:construction}, but use
 the low and high coordinate values
 \[
@@ -973,8 +1115,9 @@ evaluation together.
 
 \subsection{Exact algorithms and fixed dimension}
 
-An elementary exact upper bound, valid for variable dimension, follows
-from inclusion--exclusion:
+A comparison with exact algorithms separates the costs of growing and
+fixed dimension. Inclusion--exclusion gives an elementary bound when
+the dimension is allowed to vary:
 \begin{equation}
  \HV_d(P)=\sum_{\varnothing\ne I\subseteq[n]}
  (-1)^{|I|+1}\prod_{k=1}^d\min_{i\in I}p^i_k.
@@ -1008,6 +1151,10 @@ fact.
 
 \subsection{Randomized relative-error approximation}
 
+Randomized approximation offers a different route when an exact value
+is unnecessary. The guarantees below depend on the input
+representation and on whether the dimension is fixed.
+
 A relative-error approximation seeks $\widehat V$ with
 $\Pr[|\widehat V-V|\le\varepsilon V]\ge1-\delta$.
 For boxes, the Bringmann--Friedrich union algorithm gives
@@ -1033,13 +1180,9 @@ not approximation preserving.
 \section{Discussion and conclusions}
 \label{sec:discussion}
 
-The construction links geometry and algebra through a simple rule:
-cover selections containing a conflict and retain the matchings as
-uncovered cells. Giving each selected interval length $ta_e$ turns
-their total volume into the partial permanent. Interpolation then
-recovers the permanent with polynomial overhead. Thus the geometric
-identities and reductions give a precise way to transfer arithmetic
-lower bounds, once such a lower bound for the permanent is assumed.
+We close by assessing what the reductions imply under the announced
+algebraic lower bounds and what remains open in practical optimization
+settings.
 
 Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, announced
 on 23 November 2026, remains in preprint status \cite{Claude2026}.
@@ -1079,20 +1222,24 @@ for a fixed number of objectives, while the number of objective
 vectors may vary. In the constructed family, however, the number of
 objectives is $d=r^2$ and grows with the matrix order. The result
 therefore explains a limitation of exact computation when both
-parameters are allowed to grow; it does not determine the best
-running time for a fixed number of objectives. Improving exact
+parameters are allowed to grow; it gives no lower-bound conclusion
+for a fixed number of objectives. Improving exact
 algorithms in small fixed dimensions remains a separate and
 practically relevant problem.
 
 \section*{Declaration of AI use}
 
-AI was used for some checks, writing assistance, and drawing the example
-figure. The author developed the mathematical derivations, the text,
-and the proofs.
+AI was used for proof checks and refinement, writing assistance, and
+drawing the example figure. The author developed the mathematical
+derivations, the text, and the proofs.
 
 \appendix
 \section{The coefficient-extraction identity}
 \label{app:interpolation}
+
+The interpolation formula used in Section~\ref{sec:transfer} follows
+from finite differences. The calculation also explains why its
+coefficients are permitted rational circuit constants.
 
 Let $\Delta q(t)=q(t+1)-q(t)$. If $q$ has degree $k\ge1$ and leading
 coefficient $a_k$, then $\Delta q$ has degree $k-1$ and leading
@@ -1119,6 +1266,8 @@ arithmetic circuit lower bound to arbitrary bit algorithms.
 \section{Removing coordinate ties exactly}
 \label{app:general-position}
 
+We show how to remove coordinate ties while preserving the exact
+reduction.
 Coordinate general position means that, on each axis, different upper
 corners have different coordinate values. The unperturbed construction
 has two levels on each axis, so it does not satisfy that condition.
@@ -1211,6 +1360,9 @@ All sets here are compact finite unions of anchored boxes.
 
 \subsection{Interval and box weighting measures}
 
+The proof begins with weighting measures for intervals. Their products
+will give the corresponding measures for boxes.
+
 For $a\ge0$ define the finite measure
 \[
  w_a=\tfrac12\delta_0+\tfrac12\delta_a
@@ -1236,6 +1388,10 @@ and $w_p([0,p])=\prod_i(1+p_i/2)$.
 
 \subsection{A weighting measure for an anchored union}
 
+Inclusion--exclusion combines the box measures into a signed measure
+supported on the anchored union. We check that its potential equals
+one throughout the union.
+
 Let $P=\{p^1,\ldots,p^n\}$ be nonempty. For nonempty
 $I\subseteq[n]$, write $p^I=\bigwedge_{i\in I}p^i$ for the coordinatewise
 minimum. The intersection of the corresponding anchored boxes is
@@ -1260,6 +1416,10 @@ and the remaining singleton $\{j\}$ has potential one. Hence
 \end{equation}
 
 \subsection{Identification of magnitude from the potential}
+
+A constant potential identifies the total mass of this measure with
+magnitude. The energy argument below connects that fact to the
+definition through finite subsets.
 
 For finite signed measures on $D$, define the energy
 \[
@@ -1301,6 +1461,9 @@ limits in the variational quotient proves $\Mag(D)=w_D(D)$.
 
 \subsection{Computing the mass and the projection terms}
 
+It remains to evaluate the mass just identified with magnitude.
+Expanding the product measure recovers the projection-volume formula.
+
 The total mass of \eqref{eq:union-weight} is
 \begin{align*}
  w_D(D)
@@ -1318,6 +1481,11 @@ by definition. This completes the proof, including degenerate boxes.
 
 \section{When an arithmetic comparison algorithm yields a circuit}
 \label{app:branches}
+
+We justify the circuit simulation used for deterministic exact
+arithmetic algorithms with comparisons. The argument first isolates
+a branch on an open real domain, then incorporates division with
+polynomial overhead.
 
 \begin{lemma}[An open branch]
 \label{lem:branch}
@@ -1363,6 +1531,9 @@ required to work only on a finite Boolean input set.
 
 \subsection{Allowing division with polynomial overhead}
 
+We extend the branch argument to division by replacing rational
+intermediate expressions with truncated power series.
+
 Suppose division is also permitted, with denominators nonzero whenever
 the relevant operation is executed, and the output polynomial $f$ has
 degree at most $D$. The open-branch argument still applies: along a
@@ -1395,10 +1566,8 @@ is required. For $H_r$ and $G_r$ we can take $D\le2r^2$, so this
 overhead is polynomial in $r$ and preserves the transferred
 superpolynomial lower bound for exact arithmetic/comparison algorithms
 that also use division.
-
-\clearpage
 \begin{thebibliography}{99}
-\interlinepenalty=10000
+\bibitem{Klee1977} V. Klee, "Measure of the union of $n$-rectangles," Canadian Journal of Mathematics, vol. 2, pp. 290--294, 1950.
 
 \bibitem{ValiantCounting}
 Leslie G. Valiant.
@@ -1449,13 +1618,39 @@ In \emph{41st International Symposium on Computational Geometry
 \href{https://doi.org/10.4230/LIPIcs.SoCG.2025.25}{doi:10.4230/LIPIcs.SoCG.2025.25}.
 \href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2025.25}{Publisher record and full text}.
 
-\bibitem{Emmerich2026}
+\bibitem{Emmerich2026Magnitude}
 Michael T. M. Emmerich.
 \emph{The Magnitude of Dominated Sets: A Pareto Compliant Indicator
 Grounded in Metric Geometry}.
-Preprint, arXiv:2604.18147v1, 20 April 2026.
+Preprint, arXiv:2604.18147, 2026.
+\href{https://arxiv.org/abs/2604.18147}{arXiv:2604.18147}.
 \href{https://doi.org/10.48550/arXiv.2604.18147}{doi:10.48550/arXiv.2604.18147}.
-\href{https://arxiv.org/html/2604.18147v1}{Version 1 full text}.
+
+\bibitem{BeumeNaujoksEmmerich2007}
+Nicola Beume, Boris Naujoks, and Michael Emmerich.
+SMS-EMOA: Multiobjective selection based on dominated hypervolume.
+\emph{European Journal of Operational Research} 181(3):1653--1669, 2007.
+\href{https://doi.org/10.1016/j.ejor.2006.08.008}{doi:10.1016/j.ejor.2006.08.008}.
+
+\bibitem{BeumeEtAl2009}
+Nicola Beume, Carlos M. Fonseca, Manuel Lopez-Ibanez, Luis Paquete,
+and Joachim Vahrenhold.
+On the complexity of computing the hypervolume indicator.
+\emph{IEEE Transactions on Evolutionary Computation} 13(5):1075--1082, 2009.
+\href{https://doi.org/10.1109/TEVC.2009.2016569}{doi:10.1109/TEVC.2009.2016569}.
+
+\bibitem{ZitzlerEtAl2003}
+Eckart Zitzler, Lothar Thiele, Marco Laumanns, Carlos M. Fonseca,
+and Viviane Grunert da Fonseca.
+Performance assessment of multiobjective optimizers: An analysis and review.
+\emph{IEEE Transactions on Evolutionary Computation} 7(2):117--132, 2003.
+\href{https://doi.org/10.1109/TEVC.2003.810758}{doi:10.1109/TEVC.2003.810758}.
+
+\bibitem{KnowlesCorneFleischer2003}
+Joshua D. Knowles, David W. Corne, and Martin Fleischer.
+Bounded archiving using the Lebesgue measure.
+In \emph{Proceedings of the 2003 Congress on Evolutionary Computation (CEC~2003)},
+vol.~4, pp.~2490--2497. IEEE, December 2003.
 
 \bibitem{Claude2026}
 Claude (Anthropic).

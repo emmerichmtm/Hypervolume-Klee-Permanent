@@ -1,4 +1,4 @@
-# Arithmetic Lower Bounds for the Time Complexity of the Hypervolume Indicator and Klee Measure Problem through the Permanent
+# On the Arithmetic Complexity of Hypervolume Indicator Computation and Klee’s Measure Problem: Lower Bounds via Reduction from the Permanent
 
 **Technical Report**
 
@@ -6,7 +6,9 @@
 Faculty of Information Technology, University of Jyväskylä <br>
 26 November 2026
 
-[Read the Technical Report (PDF)](hypervolume_klee_permanent.pdf) · [LaTeX source](hypervolume_klee_permanent.tex)
+[Read the Technical Report (PDF)](hypervolume_klee_permanent.pdf) · [LaTeX source](hypervolume_klee_permanent.tex) · [Zenodo DOI: 10.5281/zenodo.24559534](https://doi.org/10.5281/zenodo.24559534)
+
+The PDF and LaTeX source match the revised manuscript published on Zenodo, including the updated title. Last synchronized: 30 November 2026.
 
 For a shorter exposition, see the companion WordPress article: [What Would VP ≠ VNP Mean for Hypervolume and Klee Measure?](https://emmerix.net/2026/11/26/what-would-vp-neq-vnp-mean-for-hypervolume-and-klee-measure/).
 
@@ -29,4 +31,4 @@ pdflatex -interaction=nonstopmode -halt-on-error hypervolume_klee_permanent.tex
 
 Copyright © 2026 Michael T.M. Emmerich. The report, source, and original figures are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE) for the full text.
 
-Suggested attribution: Michael T.M. Emmerich, *Arithmetic Lower Bounds for the Time Complexity of the Hypervolume Indicator and Klee Measure Problem through the Permanent*, Technical Report, 26 November 2026, [this repository](https://github.com/emmerichmtm/Hypervolume-Klee-Permanent), CC BY 4.0. Linked third-party works retain their own licences.
+Suggested attribution: Michael T.M. Emmerich, *On the Arithmetic Complexity of Hypervolume Indicator Computation and Klee’s Measure Problem: Lower Bounds via Reduction from the Permanent*, Technical Report, 26 November 2026, [doi:10.5281/zenodo.24559534](https://doi.org/10.5281/zenodo.24559534), [this repository](https://github.com/emmerichmtm/Hypervolume-Klee-Permanent), CC BY 4.0. Linked third-party works retain their own licences.
