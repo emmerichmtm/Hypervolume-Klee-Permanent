@@ -15,7 +15,7 @@
  pdftitle={On the Arithmetic Complexity of Hypervolume Indicator Computation and Klee’s Measure Problem: Lower Bounds via Reduction from the Permanent},
  pdfauthor={Michael T.M. Emmerich},
  pdfkeywords={Hypervolume Indicator Computation, HVC, Klee Measure Problem, KMP, permanent, arithmetic complexity, CC BY 4.0},
- pdfsubject={Technical Report: Reductions from the permanent to Hypervolume Indicator Computation and the Klee Measure Problem; conditional arithmetic lower bounds}]{hyperref}
+ pdfsubject={Technical Report: Reductions from the permanent to Hypervolume Indicator Computation and the Klee Measure Problem with conditional arithmetic lower bounds}]{hyperref}
 \pagestyle{plain}
 \setlength{\parskip}{0.25em}
 \setlength{\emergencystretch}{2em}
@@ -52,7 +52,7 @@
 Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}\\[0.35em]
 \normalsize Faculty of Information Technology\\
 \normalsize University of Jyv\"askyl\"a}
-\date{Technical Report \textperiodcentered\ 26 November 2026}
+\date{Technical Report \textperiodcentered\ Revised 8 December 2026}
 
 \begin{document}
 \maketitle
@@ -77,10 +77,11 @@ arithmetic model because every anchored instance is also a
 KMP instance.
 We relate the construction to earlier counting and algebraic results,
 give the reverse reduction for rational inputs in the bit model, and
-derive exact connections with ordinary $\ell_1$ magnitude. The recent
-$\VP\ne\VNP$ announcement remains a machine-proved result and preprint; therefore,
- our lower-bound conclusions remain conditional on the
-correctness of that result.
+derive exact connections with ordinary $\ell_1$ magnitude. The result
+announced by Claude AI (Anthropic) on $\VP\ne\VNP$ remains in preprint
+status, and therefore our lower-bound conclusions remain conditional
+on its correctness. The reduction and exact identities are unconditional
+regardless of the status of that preprint.
 
 It is important to understand two limitations of this result. Firstly,
 our lower-bound result concerns growing dimension, corresponding to a
@@ -120,31 +121,21 @@ The research question we try to answer in this paper is whether there exist poly
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/klee_hypervolume_2d.pdf}
-\caption{Two-dimensional instances. Left: the KMP asks for the area of
-the union of arbitrary axis-aligned rectangles. Right: for maximization,
-HVC asks for the area of the union of rectangles joining the
+\caption{The two panels show two-dimensional instances. In the left
+panel, the KMP asks for the area of the union of arbitrary axis-aligned
+rectangles. In the right panel, HVC for maximization asks for the area
+of the union of rectangles joining the
 reference point $0$ to the objective vectors $p^1,p^2,p^3$.
 The shaded union counts each overlap once.}
 \label{fig:boxes}
 \end{figure}
-Let us briefly summarize what is known so far about this problem: The sharpest known lower bound for these computations is $\Omega(n \log n)$ in the classical comparison based model, with $n$ denoting the number of boxes in the input. This result was obtained by Beume et al. \cite{BeumeEtAl2009} by reduction to the Uniform Gap Problem. 
-Moreover, for fixed dimension $d$, Klee's measure problem can be solved exactly in
-time polynomial in the number $n$ of axis-aligned boxes. For $d \ge 3$,
-Chan's algorithm achieves the best known general bound of
-$O(n^{d/2})$~\cite{Chan2013}.
-For the hypervolume indicator, each box extends from a common reference
-point to one of the $n$ input points. Chan exploits this structure to
-compute the indicator exactly in $O(n^{d/3}\,\mathrm{polylog}\,n)$ time
-for fixed $d \ge 4$. In dimensions two and three, the indicator can be
-computed in $O(n\log n)$ time~\cite{Chan2013}.
-
-When the dimension $d$ is part of the input, computing the exact volume
-of a union of axis-aligned boxes is $\#\mathrm{P}$-hard. Bringmann and
-Friedrich~\cite{BringmannFriedrich} prove hardness even for the
-hypervolume indicator computation: every box in their reduction has one corner at
-the origin and its opposite corner in $\{1,2\}^d$. For integer
-coordinates, the volume counts the unit grid cells covered by the
-union, and the problem is $\#\mathrm{P}$-complete. 
+Exact algorithms and lower bounds for KMP and HVC have been studied
+in several computational models. We review these results in the
+\hyperref[sec:related]{related-work section}, distinguishing the
+fixed-dimensional setting from the case where the dimension grows.
+This distinction is important because polynomial running time for
+every fixed dimension need not give a polynomial bound in both
+the number of boxes and the dimension.
 
 In our paper, we study the
 \textit{arithmetic circuit complexity} of this computation, i.e. we measure circuit
@@ -225,7 +216,8 @@ the reference point $0=(0,\ldots,0)$. Write
  \label{eq:hv}
 \end{equation}
 Thus $D(P)$ contains the points (Pareto) dominated by \emph{at least one} input
-vector. It is downward closed: $0\le x\le y\in D(P)$ implies $x\in D(P)$.
+vector. It is downward closed, which means that $0\le x\le y\in D(P)$
+implies $x\in D(P)$.
 The KMP permits arbitrary axis-aligned boxes
 $\prod_i[\ell_i,u_i]$. HVC is its anchored special case and returns
 the value $\HV_d(P)$ defined in \eqref{eq:hv}.
@@ -261,10 +253,13 @@ oracle reduction}, also called a \emph{c-reduction}. A family $(f_n)$
 c-reduces to a family $(g_m)$ if, for some polynomially bounded function
 $t$, each $f_n$ can be computed by an arithmetic circuit of size
 polynomial in $n$ that may use oracle gates for $g_{t(n)}$. Each oracle
-gate counts as one operation: it evaluates $g_{t(n)}$ on inputs supplied
+gate counts as one operation. It evaluates $g_{t(n)}$ on inputs supplied
 by the circuit, and later gates may reuse its output.
 
 \textbf{The remainder of the paper is organized as follows:}
+The following \hyperref[sec:related]{related-work section} places our
+arithmetic reduction beside classical, fine-grained, parameterized,
+and counting-complexity results for KMP and HVC.
 In Section~\ref{sec:binary}, we distinguish the integer permanent of a
 zero--one matrix, the permanent in characteristic two, and the formal
 permanent polynomial over $\R$.
@@ -307,6 +302,318 @@ Finally, Appendix~\ref{app:branches} shows how to convert a
 bounded-time arithmetic comparison algorithm for a polynomial into
 an arithmetic circuit, including when the algorithm uses division.
 
+\section*{Related work}
+\label{sec:related}
+
+We now place the arithmetic reduction beside earlier results for KMP
+and HVC. The purpose of this comparison is to identify which aspects
+of exact computation are already understood and which question the
+present paper addresses. Throughout this section, $n$ denotes the
+number of boxes, or equivalently the number of input points for HVC,
+and $d$ denotes the dimension. In a bound with subscript $d$, the
+hidden constant may depend on $d$. The notation $\widetilde O_d$
+also suppresses factors polylogarithmic in $n$.
+
+\subsection*{Classical bounds and exact algorithms for KMP}
+
+Klee's original question concerns the length of a union of intervals
+\cite{Klee1977}. Fredman and Weide proved an unconditional
+$\Omega(n\log n)$ lower bound even when comparisons between arbitrary
+linear functions of the endpoints are permitted
+\cite{FredmanWeide1978}. This is a linear decision-tree result.
+It should be distinguished from the bounded-degree algebraic
+decision-tree result for HVC discussed below. The interval lower bound
+extends to KMP in every fixed dimension: replace each interval $I_i$
+by $I_i\times[0,1]^{d-1}$. The union volume then equals the original
+union length.
+
+The algorithmic history also begins with the low-dimensional case.
+Bentley's plane sweep computes the area of a union of rectangles in
+$O(n\log n)$ time by maintaining covered interval length along the
+sweep line. For higher dimensions, Overmars and Yap obtained
+$O_d(n^{d/2}\log n)$ time \cite{OvermarsYap1991}. Chan first reduced
+the logarithmic overhead and subsequently obtained
+$O_d(n^{d/2})$ time for every fixed $d\ge3$
+\cite{Chan2010,Chan2013}. These are running-time upper bounds in the
+geometric model, where coordinate arithmetic and comparisons have
+unit cost. For binary-encoded rational coordinates, the cost of the
+number operations must additionally be accounted for. The dependence
+on $d$ hidden in these fixed-dimensional bounds is not a uniform
+polynomial bound in both $n$ and $d$.
+
+\subsection*{Exact HVC in fixed dimension}
+
+Anchoring the boxes changes the low-dimensional problem substantially.
+In dimension one, their union length is obtained by finding the largest
+coordinate, which takes $\Theta(n)$ time for unsorted input. Thus the
+interval-union reduction used above does not establish an HVC lower
+bound. Beume et al. instead reduce \textsc{UniformGap} to HVC and
+prove an unconditional $\Omega(n\log n)$ lower bound for each fixed
+$d\ge2$ in the bounded-degree algebraic decision-tree model
+\cite[Theorem~1]{BeumeEtAl2009}. Their construction already uses
+mutually non-dominated points. The same paper gives a matching
+$O(n\log n)$ algorithm in dimension three
+\cite[Theorem~2]{BeumeEtAl2009}.
+
+For higher fixed dimensions, Chan's algorithm for orthants gives
+$\widetilde O_d(n^{d/3})$ time for HVC \cite{Chan2013}.
+Table~\ref{tab:hvc-bounds} records the distinction from general KMP.
+In particular, the tight $n^{3/2-o(1)}$ conditional bound for
+three-dimensional KMP, discussed below, cannot hold for
+three-dimensional HVC, which has an $O(n\log n)$ algorithm.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+Dimension & HVC lower bound & HVC upper bound & Bounds match? \\
+\midrule
+$1$ & $\Omega(n)$ & $O(n)$ & Yes \\
+$2,3$ & $\Omega(n\log n)$ & $O(n\log n)$ & Yes \\
+$4$ & $\Omega(n\log n)$ & $\widetilde O(n^{4/3})$ & Open \\
+$5$ & $\Omega(n\log n)$ & $\widetilde O(n^{5/3})$ & Open \\
+Fixed $d\ge4$ & $\Omega(n\log n)$ & $\widetilde O_d(n^{d/3})$ & Open \\
+\bottomrule
+\end{tabular}
+\caption{Unconditional lower bounds and exact algorithmic upper
+bounds for HVC. The lower bounds for $d\ge2$ are in the bounded-degree
+algebraic decision-tree model \cite{BeumeEtAl2009}. The higher-dimensional
+upper bounds are due to Chan \cite{Chan2013}. The last column compares
+these unconditional bounds. It makes no claim that conditional bounds
+for HVC are absent.}
+\label{tab:hvc-bounds}
+\end{table}
+
+There is also a substantial literature on algorithms intended for
+repeated HVC calls within multiobjective optimization. Fonseca, Paquete,
+and L\'opez-Ib\'a\~nez developed a recursive dimension sweep with
+$O_d(n^{d-2}\log n)$ time for $d>2$
+\cite{FonsecaPaqueteLopez2006}. Guerreiro, Fonseca, and Emmerich gave
+a dedicated four-dimensional sweep with $O(n^2)$ time
+\cite{GuerreiroFonsecaEmmerich2012}. The WFG algorithm computes
+exclusive contributions by recursively subtracting the hypervolume
+of coordinatewise bounded point sets \cite{WhileBradstreetBarone2012}.
+Lacour, Klamroth, and Fonseca instead partition the dominated region
+into disjoint boxes and sum their volumes
+\cite{LacourKlamrothFonseca2017}. These approaches address the cost
+of concrete algorithms. Their empirical performance and
+algorithm-specific worst cases should be distinguished from lower
+bounds applying to every algorithm in a specified model. Guerreiro,
+Fonseca, and Paquete survey these methods and distinguish total HVC
+from computing contributions, updating the indicator, and selecting a
+subset of prescribed size \cite{GuerreiroFonsecaPaquete2022}.
+The problem studied here is total HVC.
+
+\subsection*{Fine-grained lower bounds for KMP}
+
+Conditional running-time bounds give more information about the
+exponent for fixed $d$. Chan reduces detection of a $d$-clique in an
+$N$-vertex graph to KMP in dimension $d$ with $O_d(N^2)$ boxes
+\cite[Observation~5.2]{Chan2010}. For every missing edge, boxes cover
+the coordinate choices containing that edge. The enclosing box is
+fully covered precisely when no $d$-clique exists. Consequently, an
+$O_d(n^{d/2-\varepsilon})$ combinatorial KMP algorithm would give an
+$O_d(N^2+N^{d-2\varepsilon})$ combinatorial clique algorithm.
+For each fixed $d\ge3$, this contradicts the Combinatorial Clique
+Hypothesis, which excludes $O(N^{d-\delta})$ combinatorial algorithms
+for every fixed $\delta>0$. Here ``combinatorial'' excludes the
+algebraic techniques used in fast matrix multiplication, as in the
+cited hypothesis. This conditional obstruction does not rule out
+improvements that use such techniques.
+
+K\"unnemann removed that restriction for KMP in dimension three
+\cite[Theorem~V.1]{Kunnemann2022}. Under the 3-uniform hyperclique
+\emph{counting} hypothesis, there is no
+$O(n^{3/2-\varepsilon})$ algorithm for any fixed $\varepsilon>0$.
+This matches the exponent of Chan's upper bound. The counting
+hypothesis states that, for every fixed $k\ge4$, counting
+$k$-cliques in a 3-uniform hypergraph on $N$ vertices admits no
+$O(N^{k-\delta})$ algorithm for any fixed $\delta>0$.
+The corresponding detection hypothesis implies this counting
+hypothesis, since an exact count decides existence. The converse
+implication is not assumed. These hypotheses concern uniform
+running-time algorithms, rather than sizes of nonuniform arithmetic
+circuits. An exclusion of randomized algorithms requires the
+corresponding randomized version of the hypothesis.
+
+Gorbachev and K\"unnemann developed the approach further through
+\emph{prefix covering designs}
+\cite[Proposition~2 and Theorem~8]{GorbachevKunnemann2023}.
+A design with parameters $(d,K,a)$ organizes vertex choices into
+coordinate prefixes so that consistency and missing hyperedges can
+be represented using $O(N^a)$ boxes in dimension $d$.
+The resulting exponent is $K/a$. The counting interpretation of the
+uncovered volume gives the KMP bounds already under the counting
+hypothesis. Their coverage and depth bounds are stated under the
+detection hypothesis. Table~\ref{tab:kmp-exponents} lists the
+resulting KMP exponents in small dimensions. More generally, the
+construction yields exponents
+\[
+ \alpha_d=\frac d3+\frac{2\sqrt d}{9}-o(\sqrt d)
+ \qquad(d\to\infty).
+\]
+For each fixed $d$, the corresponding conclusion excludes
+$O_d(n^{\alpha_d-\varepsilon})$ time for every fixed
+$\varepsilon>0$ under the stated hypothesis. The term $o(\sqrt d)$
+describes the dependence of these exponents on $d$, rather than a
+limit in $n$. A gap to the general upper-bound exponent $d/2$
+remains for $d\ge4$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}crrc@{}}
+\toprule
+$d$ & Lower-bound exponent $\alpha_d$ & Decimal value & Upper exponent $d/2$ \\
+\midrule
+3 & $3/2$ & $1.50000$ & $1.5$ \\
+4 & $40/21$ & $1.90476\ldots$ & $2$ \\
+5 & $20/9$ & $2.22222\ldots$ & $2.5$ \\
+6 & $18/7$ & $2.57142\ldots$ & $3$ \\
+7 & $3$ & $3.00000$ & $3.5$ \\
+8 & $10/3$ & $3.33333\ldots$ & $4$ \\
+9 & $81/22$ & $3.68181\ldots$ & $4.5$ \\
+10 & $150/37$ & $4.05405\ldots$ & $5$ \\
+\bottomrule
+\end{tabular}
+\caption{Conditional running-time exponents for general KMP.
+Each row excludes $O(n^{\alpha_d-\varepsilon})$ time for every
+fixed $\varepsilon>0$ under the 3-uniform hyperclique counting
+hypothesis, and hence also under its detection version. The
+three-dimensional bound is due to K\"unnemann \cite{Kunnemann2022}.
+The other values are from Gorbachev and K\"unnemann's Table~1,
+with exact fractions obtained from their Theorems~5 and~7 and the
+covering-design parameters in the full version
+\cite{GorbachevKunnemann2023}. These are KMP bounds, not HVC bounds
+in the same dimension.}
+\label{tab:kmp-exponents}
+\end{table}
+
+\subsection*{Dimension as a parameter and transfer to HVC}
+
+The inclusion of HVC in KMP transfers upper bounds to HVC and lower
+bounds from HVC to KMP. Transferring a KMP lower bound in the opposite
+direction requires an additional reduction. Bringmann supplies such
+a reduction by replacing a $d$-dimensional KMP instance with HVC
+instances in dimension $2d$ \cite[Theorem~3]{Bringmann2013}.
+The construction uses $2^d$ HVC evaluations on $O_d(n)$ boxes,
+together with coordinate sorting and additional arithmetic.
+For fixed $d$, this is a constant number of calls.
+Importantly, both the dimension increase and the factors depending
+only on $d$ must be retained when comparing bounds.
+
+For example, combining this reduction with the KMP exponent
+$\alpha_d$ above rules out $O(n^{\alpha_d-\varepsilon})$ HVC
+algorithms in dimension $2d$, under the same hyperclique hypothesis.
+The reduction overhead is $O_d(n\log n)$ and does not erase this
+consequence. Thus the three-dimensional KMP bound gives an exponent
+$3/2$ obstruction for \emph{six}-dimensional HVC.
+It gives no such obstruction in three dimensions. Appending
+coordinates of length one extends this conclusion to larger target
+dimensions.
+
+Chan's clique reduction and Bringmann's dimension-doubling reduction
+also establish W[1]-hardness with dimension as parameter.
+Consequently, an exact algorithm with running time
+$f(d)L^{O(1)}$, where $L$ is the total binary input length, would
+imply $\mathrm{FPT}=\mathrm{W[1]}$. A sharper statement follows
+from the ETH lower bound for Clique
+\cite[Theorem~5.1]{LokshtanovMarxSaurabh2011} and the same reductions
+\cite[Corollary~2]{Bringmann2013}: under ETH, there is no exact
+algorithm taking $f(d)n^{g(d)}$ time with $g(d)=o(d)$, for any
+computable function $f$.
+This statement applies already to the short-coordinate instances of
+the reductions. Any fixed polynomial cost in coordinate bit length
+can be absorbed into the parameter factor and the exponent.
+To see why the parameter factor is permitted, a hypothetical HVC
+algorithm would give a $k$-Clique algorithm with time
+$f'(k)N^{2g(2k)+O(1)}=f'(k)N^{o(k)}$.
+The $2^k$ calls of Bringmann's reduction are absorbed into $f'(k)$.
+The conclusion does not identify the optimal linear coefficient of
+$d$ in the exponent, and in particular does not establish optimality
+of Chan's exponent $d/3$.
+
+Worst-case hardness also permits favorable input distributions.
+Bringmann and Friedrich study independent, uniformly distributed
+points on the standard simplex and obtain an exact HVC algorithm
+with expected running time
+$O(d^{d^2/2}n+dn^2)$ for $d\ge3$
+\cite[Theorem~2]{BringmannFriedrich2013}.
+This is fixed-parameter tractability in their specified average-case
+model. It does not assert an average-case bound for arbitrary Pareto
+fronts or contradict the worst-case statements.
+
+\subsection*{Counting complexity and approximation}
+
+For growing dimension, Bringmann and Friedrich established
+$\#\mathrm P$-hardness of exact union-volume computation even for
+anchored boxes with upper corners in $\{1,2\}^d$
+\cite[Theorem~1]{BringmannFriedrich}.
+Section~\ref{sec:bf} recalls this reduction. For integer endpoints,
+the union volume counts covered unit cells and belongs to
+$\#\mathrm P$. For rational endpoints, scaling gives an exact
+counting problem with a known denominator, as explained in
+Section~\ref{sec:directions}. Polynomial-time exact computation in
+the total binary input length would therefore imply
+$\mathrm{FP}=\#\mathrm P$, and in particular $\mathrm P=\mathrm{NP}$.
+
+Approximation asks a different question. The union-volume scheme
+of Bringmann and Friedrich gives $O(nd\varepsilon^{-2})$ time for
+boxes at constant success probability in its arithmetic and sampling
+model \cite{BringmannFriedrich}. For fixed $d$, Bringmann et al.
+improve this to
+$O_d((n+\varepsilon^{-2})\log^{2d+1}n)$ time using explicit corner
+coordinates \cite[Theorem~2]{BringmannEtAl2025}. Their matching
+$\Omega(n/\varepsilon^2)$ query lower bound concerns general objects
+accessed only through volume, uniform-sampling, and membership
+oracles \cite[Theorem~1]{BringmannEtAl2025}. It is not a lower bound
+for boxes with accessible corner coordinates, nor is it an exact
+arithmetic-circuit lower bound. We return to the effect of
+approximation on our reduction in Section~\ref{sec:limits}.
+
+\subsection*{Position of the permanent reduction}
+
+The preceding results measure different computational resources.
+Decision-tree bounds count tests on real inputs. Clique and
+hyperclique reductions constrain fixed-dimensional running times.
+Parameterized bounds constrain the dependence on growing dimension.
+Counting hardness concerns exact finite encodings in the bit model.
+Our question concerns the size of arithmetic circuits computing a
+formal polynomial over $\R$, with field constants and reuse of
+intermediate results.
+
+The algebraic starting point is Briquel and Koiran's representation
+of the partial permanent as an independent-set polynomial of the
+row--column conflict graph \cite[Theorem~5]{BriquelKoiran2009}.
+We realize that polynomial as the uncovered volume of a family of
+anchored boxes. The construction therefore applies directly to HVC.
+It does not first establish hardness for unrestricted boxes and then
+invoke dimension doubling. With $d=r^2$ and $n=r^2(r-1)$, the
+reduction gives
+\[
+ \size(\per_r)\le(r+1)\size(H_r)+O(r^3),
+\]
+as proved in Theorem~\ref{thm:transfer}. The formal polynomial family
+$(H_r)$ agrees with the geometric hypervolume on the positive inputs
+of the construction. All its input parameters are polynomially
+related to $r$. Under $\VP_{\R}\ne\VNP_{\R}$, it consequently has
+no polynomial-size arithmetic circuit family. The obstruction then
+extends to KMP by inclusion.
+
+Importantly, earlier $\#\mathrm P$-hardness does not by itself prove
+this circuit statement. A bit-model reduction and a lower-bound
+assumption about Boolean computation do not supply a lower bound
+for formal polynomials with arbitrary real constants. The arithmetic
+reduction above supplies the required connection to the permanent.
+For the same reason, our conclusion does not supersede the
+fine-grained or ETH-based bounds. It concerns growing dimension,
+gives no stronger fixed-dimensional exponent, and supplies no
+explicit exponential circuit lower bound from
+$\VP_{\R}\ne\VNP_{\R}$ alone. It does not resolve
+$\mathrm P$ versus $\mathrm{NP}$.
+
+
 \section{The permanent and the underlying field}
 \label{sec:binary}
 
@@ -347,7 +654,7 @@ characteristic zero.
 \paragraph{A formal polynomial over the reals.}
 For circuit lower bounds the $a_{ij}$ are independent indeterminates.
 The circuit must compute \eqref{eq:permanent} as a polynomial identity.
-Agreement only on zero--one inputs is weaker: $x^2$ and $x$ agree on
+Agreement only on zero--one inputs is weaker. For example, $x^2$ and $x$ agree on
 $\{0,1\}$ but are distinct polynomials. Converting an arbitrary circuit
 correct on the Boolean cube into a circuit for its multilinear extension
 requires a separate complexity argument. A lower bound for the formal
@@ -356,8 +663,8 @@ algorithm whose inputs are restricted to zero--one matrices. This
 input restriction and the choice of characteristic are separate issues.
 
 For our transfer, it suffices that an arithmetic circuit is correct for
-all positive real parameters: two real polynomials agreeing on a
-nonempty open set are identical. Positivity therefore causes no loss in
+all positive real parameters. This is because two real polynomials
+that agree on a nonempty open set are identical. Positivity therefore causes no loss in
 the formal-polynomial reduction.
 
 \section{Counting complexity of HVC}
@@ -387,13 +694,13 @@ is violated. It follows that
  \HV_d(\{p^C\})=2^d-\#\{x:F(x)=1\}.
  \label{eq:bf}
 \end{equation}
-All counts here are integers; there is no reduction modulo two.
+All counts here are integers, and we do not reduce them modulo two.
 
 For this restricted family, membership in $\#\mathrm P$ follows by
 guessing $x$ and testing whether its cell is covered. Together with the
 hardness theorem, this gives completeness under polynomial-time
 counting oracle reductions. The subtraction in \eqref{eq:bf} is part
-of the reduction; it is not a parsimonious equality with the satisfying
+of the reduction, so it does not give a parsimonious equality with the satisfying
 assignment count. A polynomial-time exact bit algorithm would therefore
 imply $\mathrm{FP}=\#\mathrm P$, and hence $\mathrm P=\mathrm{NP}$.
 This does not supply an unconditional exponential running-time bound.
@@ -459,8 +766,8 @@ vector has polynomially many bits, and the test takes polynomial time.
 The denominator products and scaled endpoints also have polynomial
 bit length. Empty input and zero-volume bounding boxes return zero
 directly. Thus the scaled union volume is a $\#\mathrm P$ function.
-An oracle reduction to the zero--one permanent computes this integer;
-division by $\prod_i q_i$ recovers the original rational volume.
+An oracle reduction to the zero--one permanent computes this integer.
+We then divide it by $\prod_i q_i$ to recover the original rational volume.
 
 This establishes a polynomial-time Turing reduction from the KMP with
 rational endpoints to the problem of computing the integer permanent.
@@ -563,10 +870,10 @@ Consider the matrix
 We omit the position whose entry is fixed at zero. There are therefore
 three permitted positions, represented by the coordinates
 $(x_a,x_b,x_c)$. Selecting both $a$ and $b$ creates a conflict in the
-first row; selecting both $a$ and $c$ creates a conflict in the first
-column. The entries $b$ and $c$ are compatible, since they lie in
+first row. Similarly, selecting both $a$ and $c$ creates a conflict in
+the first column. The entries $b$ and $c$ are compatible, since they lie in
 different rows and different columns. This sparse example has three
-coordinates; a general $2\times2$ matrix will require four.
+coordinates, but a general $2\times2$ matrix will require four.
 
 For the first picture, set $a=b=c=1$ and take the enclosing cube
 $C=[0,2]^3$. Split each axis at $1$. A coordinate in $[0,1]$ means
@@ -614,7 +921,7 @@ Figure~\ref{fig:matching-3d}, its cells represent exactly
 \[
  \varnothing,\quad \{a\},\quad \{b\},\quad \{c\},\quad \{b,c\}.
 \]
-These are the five matchings. Only $\{b,c\}$ is perfect: it uses one
+These are the five matchings. Only $\{b,c\}$ is perfect, because it uses one
 entry in each of the two rows and each of the two columns.
 
 We now restore the weights and introduce a positive parameter $t$.
@@ -640,8 +947,8 @@ Writing $H(t)=\lambda_3(B_{ab}(t)\cup B_{ac}(t))$, we obtain
 \end{equation}
 The power of $t$ records how many entries have been selected. In
 particular, the coefficient of $t^2$ is $bc=\per(A)$. Note that the
-HVC oracle returns the covered volume $H(t)$; the matching
-polynomial appears only after subtracting it from the enclosing
+HVC oracle returns the covered volume $H(t)$. We obtain the matching
+polynomial only after subtracting it from the enclosing
 volume. This example explains the encoding. The lower bound will use
 the same construction in a dimension that grows with the matrix size.
 
@@ -728,8 +1035,8 @@ matching. These matchings correspond to permutations, giving
 Thus a cell is covered precisely when its selected positions contain
 a conflicting pair. The uncovered cells correspond to matchings.
 The subtraction from the ambient volume is the step that passes from
-these excluded selections to the matching polynomial; the HVC oracle
-itself still returns the volume of the union of anchored boxes.
+these excluded selections to the matching polynomial. The HVC oracle
+itself returns the volume of the union of anchored boxes.
 
 \paragraph{Polynomial dependence on the parameters.}
 The hypervolume function is piecewise polynomial in its corner coordinates.
@@ -765,15 +1072,14 @@ At $t=1$, ordering coordinates as $(11,12,21,22)$, the corners are
  (2,3,6,8),\quad(3,4,5,7),\quad
  (2,4,5,8),\quad(3,3,6,7).
 \]
-The ambient box has upper corner $(3,4,6,8)$. Directly from the matching
-sum,
+The ambient box has upper corner $(3,4,6,8)$. The matching sum gives
 \[
  Q_2(A,t)=1+17t+29t^2,\qquad
  H_2(A,t)=72t^2+247t^3+210t^4.
 \]
 The numbers in Table~\ref{tab:example} give
-$(313-2\cdot151+47)/2=29$. This illustrates the construction; it is not
-an asymptotic lower bound in fixed dimension four.
+$(313-2\cdot151+47)/2=29$. This calculation illustrates the construction,
+but it does not establish an asymptotic lower bound in fixed dimension four.
 
 \begin{table}[htbp]
 \centering
@@ -812,8 +1118,8 @@ then
 \end{lemma}
 
 The formula is the $r$th forward difference at $1$, divided by $r!$.
-Successive differences remove all terms of degree below $r$; the term
-$t^r$ contributes $r!$. Appendix~\ref{app:interpolation} gives the
+Successive differences remove all terms of degree below $r$, while the
+term $t^r$ contributes $r!$. Appendix~\ref{app:interpolation} gives the
 details. All query points are positive,
 and the rational coefficients are permitted circuit constants. The
 formula introduces no division gates. This argument is stated in
@@ -878,11 +1184,11 @@ dimension on all inputs.
 \end{corollary}
 
 Every algorithm for the general KMP must handle these anchored
-instances: their lower corners are zero. This conclusion does not
+instances, whose lower corners are zero. This conclusion does not
 assert identical optimal dimension dependence for the KMP and HVC.
 The class-separation assumption alone gives
-no particular numerical superpolynomial rate; a stronger quantitative
-premise is considered only in the discussion.
+no particular numerical superpolynomial rate. We consider a stronger
+quantitative premise only in the discussion.
 
 \paragraph{General position and completeness.}
 Appendix~\ref{app:general-position} removes same-axis coordinate ties
@@ -905,7 +1211,7 @@ be carried over to magnitude.
 Equip $D(P)$ with the distance
 $d_1(x,y)=\sum_i|x_i-y_i|$. Magnitude uses the similarity kernel
 $k(x,y)=e^{-d_1(x,y)}$. For a finite set $X=\{x_1,\ldots,x_m\}$,
-let $Z_{ij}=k(x_i,x_j)$; then
+let $Z_{ij}=k(x_i,x_j)$. Its magnitude is then
 \[
  \Mag(X)=\one^{\mathsf T}Z^{-1}\one.
 \]
@@ -927,8 +1233,8 @@ where
  \mu_d=\bigotimes_{i=1}^d\left(\delta_0+\frac12\lambda\right).
  \label{eq:product-measure}
 \end{equation}
-For nonempty $D(P)$ the empty-subset term in \eqref{eq:magnitude} is one;
-for the empty set the magnitude is zero. Appendix~\ref{app:magnitude}
+For nonempty $D(P)$ the empty-subset term in \eqref{eq:magnitude} is one.
+The empty set has magnitude zero. Appendix~\ref{app:magnitude}
 gives a direct proof from the kernel, including the case of zero-length
 box sides.
 
@@ -957,8 +1263,9 @@ zero. This proves \eqref{eq:slice} and explains every term of the sum.
 The product measure $\mu_d$ is a positive device for evaluating magnitude
 on these downsets. Its restriction to $D(P)$ is generally \emph{not} the
 weighting measure whose kernel potential is one. For an interval, that
-weighting measure is $(\delta_0+\delta_a+\lambda|_{[0,a]})/2$; the two
-measures have the same total mass but different distributions.
+weighting measure is $(\delta_0+\delta_a+\lambda|_{[0,a]})/2$.
+It has the same total mass as the restriction of $\mu_1$, but the two
+measures distribute that mass differently.
 
 \subsection{A conversion requiring one HVC oracle call}
 
@@ -1107,11 +1414,12 @@ rounding require a different simulation and are outside this argument.
 \section{Exact algorithms and approximation}
 \label{sec:limits}
 
-To interpret the lower bound, we should place it beside known
-algorithms. Two distinctions are especially relevant: whether the
-dimension is fixed, and whether the answer must be exact. We discuss
-these in turn, since the reduction treats growing dimension and exact
-evaluation together.
+The \hyperref[sec:related]{related-work section} describes known
+algorithms and lower bounds. We now examine what our arithmetic
+reduction implies for these settings. Two distinctions are especially
+relevant: whether the dimension is fixed, and whether the answer must
+be exact. We discuss these in turn, since the construction treats
+growing dimension and exact evaluation together.
 
 \subsection{Exact algorithms and fixed dimension}
 
@@ -1129,24 +1437,33 @@ read. In rational bit
 arithmetic, the arithmetic-operation count must additionally include
 the cost of exact number operations.
 
-For fixed $d$, Chan gives an $O_d(n^{d/3}\operatorname{polylog}n)$
-algorithm for HVC and an $O_d(n^{d/2})$ algorithm for the KMP, for
-$d\ge3$ \cite{Chan2013}. His paper assumes constant dimension; its
-notation does not specify a complete uniform dependence on $d$.
+For fixed $d$, the algorithms summarized in the
+\hyperref[sec:related]{related-work section} have polynomial running
+time in $n$. In particular, Table~\ref{tab:hvc-bounds} gives the HVC
+bounds. These statements allow dimension-dependent constants and do
+not specify a complete uniform dependence on $d$.
 
-The constructed lower-bound family has $d=r^2\to\infty$. It therefore
-establishes none of the following:
+The constructed lower-bound family has $d=r^2\to\infty$. Its scope
+therefore has three further limitations.
 \begin{itemize}
- \item an $n^{4/3}$ lower bound in four dimensions, or optimality of
- Chan's exponent;
- \item an exponential-in-$d$ lower bound, or a bound of $n^{\Omega(d)}$;
- \item exclusion of every algorithm with running time $f(d)n^C$ and
- arbitrary dimension-dependent $f$.
+ \item It does not establish an $n^{4/3}$ lower bound in four dimensions
+ or prove that Chan's exponent is optimal.
+ \item It does not establish a lower bound that is exponential in $d$
+ or one of the form $n^{\Omega(d)}$.
+ \item It does not exclude every algorithm with running time $f(d)n^C$
+ when $f$ is an arbitrary function of the dimension.
 \end{itemize}
-These are different quantitative targets. On a fixed coordinate-order
+The parameterized results of Bringmann and of Bringmann and
+Friedrich supply separate obstructions to the last two types of
+running time under ETH or $\mathrm{FPT}\ne\mathrm{W[1]}$
+\cite{Bringmann2013,BringmannFriedrich2013}. Those assumptions are
+distinct from $\VP_{\R}\ne\VNP_{\R}$, and their conclusions do not
+follow from our circuit reduction alone.
+
+On a fixed coordinate-order
 region and in fixed dimension, a coordinate grid has only $O((n+1)^d)$
-cells; summing its covered cell volumes already gives a polynomial-size
-arithmetic expression. The lower bound here is compatible with that
+cells. Summing the volumes of its covered cells therefore gives a
+polynomial-size arithmetic expression. The lower bound here is compatible with that
 fact.
 
 \subsection{Randomized relative-error approximation}
@@ -1157,19 +1474,12 @@ representation and on whether the dimension is fixed.
 
 A relative-error approximation seeks $\widehat V$ with
 $\Pr[|\widehat V-V|\le\varepsilon V]\ge1-\delta$.
-For boxes, the Bringmann--Friedrich union algorithm gives
-$O(nd\varepsilon^{-2})$ time at constant success probability in its
-arithmetic/sampling model; independent repetitions give a logarithmic
-factor in $1/\delta$ \cite{BringmannFriedrich}. It also gives an
-approximation scheme for HVC, because anchored boxes are boxes.
-
-The 2025 result on approximating the union volume in the KMP gives, for fixed $d$,
-$O_d((n+\varepsilon^{-2})\log^{2d+1}n)$ time at constant success
-probability. Its $\Omega(n/\varepsilon^2)$ lower bound concerns access
-to general objects through volume, sampling and membership oracles,
-not the full explicit corner representation of boxes
-\cite{BringmannEtAl2025}. That oracle lower bound therefore does not
-automatically become a lower bound for explicitly represented HVC inputs.
+The algorithms of Bringmann and Friedrich and of Bringmann et al.,
+reviewed in the \hyperref[sec:related]{related-work section}, provide
+such estimates in their respective models
+\cite{BringmannFriedrich,BringmannEtAl2025}. Independent repetition
+and a median increase the success probability, with a logarithmic
+factor in $1/\delta$.
 
 There is no conflict with the exact reduction. Forming $Q=P-H$ subtracts
 large quantities, and coefficient extraction uses signed combinations
@@ -1180,15 +1490,18 @@ not approximation preserving.
 \section{Discussion and conclusions}
 \label{sec:discussion}
 
-We close by assessing what the reductions imply under the announced
-algebraic lower bounds and what remains open in practical optimization
-settings.
+We close by separating the unconditional reduction from the conditional
+lower bounds. We then assess the quantitative consequences of the
+announced result and the scope of our conclusions for practical
+optimization settings.
 
-Claude (Anthropic), \emph{VP $\ne$ VNP over every field}, announced
-on 23 November 2026, remains in preprint status \cite{Claude2026}.
-The lower-bound corollaries above are conditional on
-$\VP_{\R}\ne\VNP_{\R}$; the reductions and exact identities
-are unconditional.
+The result announced by Claude AI (Anthropic) in
+\emph{VP $\ne$ VNP over every field} on 23 November 2026 remains in
+preprint status \cite{Claude2026}. The lower-bound corollaries above
+assume $\VP_{\R}\ne\VNP_{\R}$ and therefore depend on a valid proof of
+that separation. The reductions and exact identities proved here are
+unconditional, and they remain valid regardless of the status or
+correctness of that preprint.
 
 That preprint also states the stronger quantitative premise
 \begingroup
@@ -1210,11 +1523,19 @@ specific premise, \eqref{eq:circuit-transfer} and
 \end{equation}
 Indeed, subtracting $O(r^3)$ and dividing by $r+1$ in the transfer
 inequality preserves that rate. This numerical rate does \emph{not}
-follow from $\VP_{\R}\ne\VNP_{\R}$ alone. The preprint's separate
-approximate-circuit statement uses formal Laurent-series limits
-(border complexity). This is a different notion of approximation from
-the randomized relative-error volume estimates discussed above
-\cite{Claude2026}.
+follow from $\VP_{\R}\ne\VNP_{\R}$ alone. The preprint also discusses
+approximate arithmetic circuits, but its notion of approximation differs
+from the randomized relative-error volume estimates discussed in
+Section~\ref{sec:limits} \cite{Claude2026}.
+
+Our contribution therefore complements the existing lower bounds.
+It supplies an unconditional reduction for the formal hypervolume
+polynomials and a conditional arithmetic-circuit consequence.
+It does not improve the fixed-dimensional exponents in
+Table~\ref{tab:kmp-exponents}, and the counting and parameterized
+results retain their separate roles. The class separation alone
+also does not establish an explicit exponential circuit bound or
+resolve $\mathrm P$ versus $\mathrm{NP}$.
 
 For multiobjective optimization, the lower-bound result is primarily
 of theoretical value. HVC is normally performed
@@ -1222,16 +1543,23 @@ for a fixed number of objectives, while the number of objective
 vectors may vary. In the constructed family, however, the number of
 objectives is $d=r^2$ and grows with the matrix order. The result
 therefore explains a limitation of exact computation when both
-parameters are allowed to grow; it gives no lower-bound conclusion
+parameters are allowed to grow, but it gives no lower-bound conclusion
 for a fixed number of objectives. Improving exact
 algorithms in small fixed dimensions remains a separate and
 practically relevant problem.
 
-\section*{Declaration of AI use}
+\section*{Tool and computational resource disclosure}
 
-AI was used for proof checks and refinement, writing assistance, and
-drawing the example figure. The author developed the mathematical
-derivations, the text, and the proofs.
+Following the disclosure recommendation of the
+\href{https://leidendeclaration.ai/}{Leiden Declaration on Artificial
+Intelligence and Mathematics}, the author describes the machine-assistance
+used in preparing this paper. OpenAI Codex Astra supported proof checking
+and text integration. Writely and Lumo AI (Proton) provided language and
+other support. Machine-assistance also contributed to proof refinement
+and preparation of the example figure. The author developed the
+mathematical derivations, the text, and the proofs, and
+retains responsibility for the correctness of the arguments and results
+and for the final manuscript.
 
 \appendix
 \section{The coefficient-extraction identity}
@@ -1317,8 +1645,8 @@ $\prod_e(1+ta_e)-H_r^\eta(A,t)$ need not have degree at most $r$ in
 $t$. It cannot be given the original matching-residual interpretation.
 One must recover $\eta=0$ before using the degree-$r$ cancellation.
 The same perturbation argument applies to the magnitude family by
-Proposition~\ref{prop:mag-hv}; its low/high gap is two before the corner
-transformation.
+Proposition~\ref{prop:mag-hv}. The gap between its low and high coordinate
+values is two before the corner transformation.
 
 \section{A formal \texorpdfstring{$\VNP$}{VNP} classification}
 \label{app:vnp}
@@ -1432,13 +1760,13 @@ products of the elementary Fourier identity
                   \frac{e^{i\xi(u-v)}}{1+\xi^2}\,d\xi.
 \]
 For finitely supported nonzero measures on distinct points, the energy
-is strictly positive. Cauchy--Schwarz therefore applies. From
-\eqref{eq:potential-one},
+is strictly positive, so we can apply the Cauchy--Schwarz inequality.
+Equation~\eqref{eq:potential-one} gives
 \[
  \mathcal E(\nu,w_D)=\nu(D),\qquad
  \mathcal E(w_D,w_D)=w_D(D).
 \]
-Consequently, for every nonzero finitely supported signed $\nu$,
+Consequently, every nonzero finitely supported signed measure $\nu$ satisfies
 \begin{equation}
  \frac{\nu(D)^2}{\mathcal E(\nu,\nu)}\le w_D(D).
  \label{eq:energy-bound}
@@ -1523,7 +1851,7 @@ general position, use \eqref{eq:perturbation} and the interpolation in
 Appendix~\ref{app:general-position}. Polynomial input-construction
 overhead does not change the superpolynomial consequence.
 
-This is a worst-case, nonuniform circuit argument: the good branch
+This is a worst-case, nonuniform circuit argument, so the good branch
 need not be found efficiently. It covers arbitrary real constants and
 sharing of computed values. It does not automatically cover algorithms
 whose non-arithmetic operations have not been simulated, nor algorithms
@@ -1567,7 +1895,12 @@ overhead is polynomial in $r$ and preserves the transferred
 superpolynomial lower bound for exact arithmetic/comparison algorithms
 that also use division.
 \begin{thebibliography}{99}
-\bibitem{Klee1977} V. Klee, "Measure of the union of $n$-rectangles," Canadian Journal of Mathematics, vol. 2, pp. 290--294, 1950.
+\bibitem{Klee1977}
+Victor Klee.
+Can the measure of $\bigcup_{i=1}^{n}[a_i,b_i]$ be computed in less
+than $O(n\log n)$ steps?
+\emph{The American Mathematical Monthly} 84(4):284--285, 1977.
+\href{https://doi.org/10.2307/2318871}{doi:10.2307/2318871}.
 
 \bibitem{ValiantCounting}
 Leslie G. Valiant.
@@ -1633,11 +1966,11 @@ SMS-EMOA: Multiobjective selection based on dominated hypervolume.
 \href{https://doi.org/10.1016/j.ejor.2006.08.008}{doi:10.1016/j.ejor.2006.08.008}.
 
 \bibitem{BeumeEtAl2009}
-Nicola Beume, Carlos M. Fonseca, Manuel Lopez-Ibanez, Luis Paquete,
-and Joachim Vahrenhold.
+Nicola Beume, Carlos M. Fonseca, Manuel L\'opez-Ib\'a\~nez, Lu\'is Paquete,
+and Jan Vahrenhold.
 On the complexity of computing the hypervolume indicator.
 \emph{IEEE Transactions on Evolutionary Computation} 13(5):1075--1082, 2009.
-\href{https://doi.org/10.1109/TEVC.2009.2016569}{doi:10.1109/TEVC.2009.2016569}.
+\href{https://doi.org/10.1109/TEVC.2009.2015575}{doi:10.1109/TEVC.2009.2015575}.
 
 \bibitem{ZitzlerEtAl2003}
 Eckart Zitzler, Lothar Thiele, Marco Laumanns, Carlos M. Fonseca,
@@ -1653,11 +1986,102 @@ In \emph{Proceedings of the 2003 Congress on Evolutionary Computation (CEC~2003)
 vol.~4, pp.~2490--2497. IEEE, December 2003.
 
 \bibitem{Claude2026}
-Claude (Anthropic).
+Claude AI (Anthropic).
 \emph{VP $\ne$ VNP over every field}.
 Preprint, version 1, 23 November 2026.
 \href{https://hexagonmath.org/2611.00954v1}{Versioned primary posting at Hexagon}.
 \href{https://github.com/anthropics/formal-math/tree/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/vp-vnp}{Paper and Lean formalization}.
+
+\bibitem{FredmanWeide1978}
+Michael L. Fredman and Bruce Weide.
+On the complexity of computing the measure of $\bigcup[a_i,b_i]$.
+\emph{Communications of the ACM} 21(7):540--544, 1978.
+\href{https://doi.org/10.1145/359545.359553}{doi:10.1145/359545.359553}.
+
+\bibitem{OvermarsYap1991}
+Mark H. Overmars and Chee-Keng Yap.
+New upper bounds in Klee's measure problem.
+\emph{SIAM Journal on Computing} 20(6):1034--1045, 1991.
+\href{https://doi.org/10.1137/0220065}{doi:10.1137/0220065}.
+
+\bibitem{Chan2010}
+Timothy M. Chan.
+A (slightly) faster algorithm for Klee's measure problem.
+\emph{Computational Geometry} 43(3):243--250, 2010.
+\href{https://doi.org/10.1016/j.comgeo.2009.01.007}{doi:10.1016/j.comgeo.2009.01.007}.
+\href{https://tmc.web.engr.illinois.edu/box.pdf}{Author manuscript}.
+
+\bibitem{Kunnemann2022}
+Marvin K\"unnemann.
+A tight (non-combinatorial) conditional lower bound for Klee's measure problem in 3D.
+In \emph{2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS)},
+pp.~555--566, 2022.
+\href{https://doi.org/10.1109/FOCS54457.2022.00059}{doi:10.1109/FOCS54457.2022.00059}.
+
+\bibitem{GorbachevKunnemann2023}
+Egor Gorbachev and Marvin K\"unnemann.
+Combinatorial designs meet hypercliques: Higher lower bounds for Klee's measure
+problem and related problems in dimensions $d\ge4$.
+In \emph{39th International Symposium on Computational Geometry (SoCG 2023)},
+LIPIcs 258, pp.~36:1--36:14, 2023.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2023.36}{doi:10.4230/LIPIcs.SoCG.2023.36}.
+\href{https://arxiv.org/abs/2303.08612}{Full version, arXiv:2303.08612}.
+
+\bibitem{Bringmann2013}
+Karl Bringmann.
+Bringing order to special cases of Klee's measure problem.
+In \emph{Mathematical Foundations of Computer Science 2013 (MFCS)},
+Lecture Notes in Computer Science 8087, pp.~207--218, 2013.
+\href{https://doi.org/10.1007/978-3-642-40313-2_20}{doi:10.1007/978-3-642-40313-2\_20}.
+\href{https://arxiv.org/abs/1301.7154v2}{Full version, arXiv:1301.7154v2}.
+
+\bibitem{BringmannFriedrich2013}
+Karl Bringmann and Tobias Friedrich.
+Parameterized average-case complexity of the hypervolume indicator.
+In \emph{Proceedings of the 15th Annual Conference on Genetic and
+Evolutionary Computation (GECCO '13)}, pp.~575--582, 2013.
+\href{https://doi.org/10.1145/2463372.2463450}{doi:10.1145/2463372.2463450}.
+\href{https://people.mpi-inf.mpg.de/~kbringma/paper/2013GECCO.pdf}{Author manuscript}.
+
+\bibitem{LokshtanovMarxSaurabh2011}
+Daniel Lokshtanov, D\'aniel Marx, and Saket Saurabh.
+Lower bounds based on the Exponential Time Hypothesis.
+\emph{Bulletin of the EATCS} 105:41--72, 2011.
+\href{https://sites.cs.ucsb.edu/~daniello/papers/surveyETH.pdf}{Author manuscript}.
+
+\bibitem{FonsecaPaqueteLopez2006}
+Carlos M. Fonseca, Lu\'is Paquete, and Manuel L\'opez-Ib\'a\~nez.
+An improved dimension-sweep algorithm for the hypervolume indicator.
+In \emph{2006 IEEE Congress on Evolutionary Computation (CEC)},
+pp.~1157--1163, 2006.
+\href{https://doi.org/10.1109/CEC.2006.1688440}{doi:10.1109/CEC.2006.1688440}.
+
+\bibitem{GuerreiroFonsecaEmmerich2012}
+Andreia P. Guerreiro, Carlos M. Fonseca, and Michael T. M. Emmerich.
+A fast dimension-sweep algorithm for the hypervolume indicator in four dimensions.
+In \emph{Proceedings of the 24th Canadian Conference on Computational
+Geometry (CCCG 2012)}, pp.~77--82, 2012.
+\href{https://eden.dei.uc.pt/~cmfonsec/guerreiro-cccg2012.pdf}{Author manuscript}.
+
+\bibitem{WhileBradstreetBarone2012}
+Lyndon While, Lucas Bradstreet, and Luigi Barone.
+A fast way of calculating exact hypervolumes.
+\emph{IEEE Transactions on Evolutionary Computation} 16(1):86--95, 2012.
+\href{https://doi.org/10.1109/TEVC.2010.2077298}{doi:10.1109/TEVC.2010.2077298}.
+
+\bibitem{LacourKlamrothFonseca2017}
+Renaud Lacour, Kathrin Klamroth, and Carlos M. Fonseca.
+A box decomposition algorithm to compute the hypervolume indicator.
+\emph{Computers \& Operations Research} 79:347--360, 2017.
+\href{https://doi.org/10.1016/j.cor.2016.06.021}{doi:10.1016/j.cor.2016.06.021}.
+
+\bibitem{GuerreiroFonsecaPaquete2022}
+Andreia P. Guerreiro, Carlos M. Fonseca, and Lu\'is Paquete.
+The hypervolume indicator: Computational problems and algorithms.
+\emph{ACM Computing Surveys} 54(6), article 119, pp.~1--42, 2022.
+First published online 27 July 2021.
+\href{https://doi.org/10.1145/3453474}{doi:10.1145/3453474}.
+\href{https://arxiv.org/abs/2005.00515}{Author preprint}.
 
 \end{thebibliography}
 \end{document}
